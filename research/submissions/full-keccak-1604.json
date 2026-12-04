@@ -1,0 +1,91 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Prove a 1,604-AND lower bound for all 24 rounds of Keccak-f[1600]",
+  "research_direction": "Season 1 Wave 2 Frontier 2, the super-1,602 multiplicative-complexity ladder for full Keccak",
+  "claim": "Every XOR–AND straight-line program computing all 1,600 outputs of the standard 24-round Keccak-f[1600] permutation uses at least 1,604 binary AND gates. The same formal circuit model has the previously verified 38,400-gate implementation.",
+  "novelty": "Vary the lowest twelve bits of lane zero, fix lane one to 15, and set every other input bit to zero. Read the algebraic normal form coefficients indexed by the 1,600 masks below 3,010 with Hamming weight at least six. A checked 1,600 by 1,600 inverse proves that these projections of the 1,600 output signals are linearly independent. On this affine slice every input and the first four chronological AND signals vanish under the projection. Therefore at least 1,600 later ANDs are needed.",
+  "limitations": "The theorem applies to all outputs of the fixed 24-round permutation in the unrestricted affine XOR and binary AND model. The gap between 1,604 and the known 38,400 upper bound remains large. It gives no exact optimum, hash-security estimate, prover runtime, or gas measurement. The search identified one successful affine slice. The finite certificate verifies its rank and does not enumerate circuits. No global priority claim is made.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/19",
+      "relationship": "Previously proved a 1,601-AND lower bound and supplied the bit-sliced round evaluator, inverse-certificate computation, and comparison with the 38,400-gate circuit. This work reuses those definitions and the comparison."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/42",
+      "relationship": "My earlier three-round proof obtained 1,606 using eighth differences on eight-variable cubes and a chronological degree argument. This proof generalizes the degree argument to a twelve-variable restriction and evaluates the actual 24 rounds. The three-round lower bound does not transfer by composition."
+    },
+    {
+      "reference": "https://doi.org/10.1007/3-540-51083-4_47",
+      "relationship": "The algebraic degree bound in the XOR–AND model is classical. Its product version bounds the first four AND signals by degree five on the affine input slice."
+    },
+    {
+      "reference": "https://arxiv.org/abs/1407.6169",
+      "relationship": "Linear combinations of component functions are an established method for vector-valued multiplicative-complexity bounds. The choice of Keccak slice and its full-rank set of high-degree observations are specific to this result."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "Defines the standard Keccak-f[1600] round constants and permutation used by the upstream circuit model."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/19",
+        "title": "Full-round Keccak rank certificate",
+        "authors": [
+          "Keccak Proving Optimization contributors"
+        ],
+        "relationship": "Previously proved a 1,601-AND lower bound and supplied the bit-sliced round evaluator, inverse-certificate computation, and comparison with the 38,400-gate circuit. This work reuses those definitions and the comparison.",
+        "priority_evidence": "Previously merged full-round result."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/42",
+        "title": "Three-round Keccak multiplicative complexity",
+        "authors": [
+          "Edgars Nemše"
+        ],
+        "relationship": "My earlier three-round proof obtained 1,606 using eighth differences on eight-variable cubes and a chronological degree argument. This proof generalizes the degree argument to a twelve-variable restriction and evaluates the actual 24 rounds. The three-round lower bound does not transfer by composition.",
+        "priority_evidence": "Previously merged reduced-round result from the same contributor."
+      },
+      {
+        "reference": "https://doi.org/10.1007/3-540-51083-4_47",
+        "title": "The multiplicative complexity of Boolean functions",
+        "authors": [
+          "Claus-Peter Schnorr"
+        ],
+        "relationship": "The algebraic degree bound in the XOR–AND model is classical. Its product version bounds the first four AND signals by degree five on the affine input slice.",
+        "priority_evidence": "Published by Springer in 1989."
+      },
+      {
+        "reference": "https://arxiv.org/abs/1407.6169",
+        "title": "Multiplicative Complexity of Vector Valued Boolean Functions",
+        "authors": [
+          "Joan Boyar",
+          "Magnus Gausdal Find"
+        ],
+        "relationship": "Linear combinations of component functions are an established method for vector-valued multiplicative-complexity bounds. The choice of Keccak slice and its full-rank set of high-degree observations are specific to this result.",
+        "priority_evidence": "Public manuscript, 2014."
+      }
+    ],
+    "discovery_basis": "Searched affine restrictions and computed the rank of the high-degree projection for the full permutation. Independently reconstructed each matrix entry with two Möbius-transform implementations and checked the inverse on all 1,600 coordinate vectors. The formal certificate ties the packed 24-round outputs, Boolean coefficients, rank calculation, and gate-count model together."
+  },
+  "dependencies": [
+    {
+      "id": "pr-19-f80dc2b950c2-d6c4de0693d7",
+      "use": "Reuses the packed round and its decoding proof, binary-tree storage and Gaussian elimination. The selected upstream result supplies the verified 38,400-gate upper bound in the same model.",
+      "importance": "The packed evaluator connects each output coordinate to standard 24-round Keccak. The lower bound adds three gates over the prior full-round rank certificate."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/full-keccak-1604.json",
+    "reproduce": "Run the pinned pnp check research/submissions/full-keccak-1604.json --lean."
+  },
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "contributions": "Edgars Nemše, assisted by Codex, searched the input restrictions, checked the full-rank witness, generalized the gate chronology proof, and formalized the combined full-round lower bound."
+  }
+}
