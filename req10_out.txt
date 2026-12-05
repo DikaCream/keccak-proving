@@ -1,0 +1,7 @@
+rational-free composite silent types beating split: []
+center mode
+10 types 95 cap 7 surviving (need<=cap) 28
+11 types 128 cap 8 surviving (need<=cap) 89
+12 types 193 cap 8 surviving (need<=cap) 51
+13 types 257 cap 9 surviving (need<=cap) 167
+14 types 374 cap 10 surviving (need<=cap) 340
