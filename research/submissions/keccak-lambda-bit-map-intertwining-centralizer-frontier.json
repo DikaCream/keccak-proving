@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact bit-map intertwining and centralizer frontier of EthLib Keccak lambda: bijectivity forced, centralizer collapses to 64 z-rotations",
+  "claim": "LambdaBitMap.result is a zero-hypothesis, zero-custom-definition exact-frontier theorem over the pinned EthLib.Cryptography.Models.KeccakBits linear layer lambda = pi ∘ rho ∘ theta. (1) Two-map intertwining frontier: for completely arbitrary bit-position maps σ₁, σ₂ : Fin 5 × Fin 5 × Fin 64 → Fin 5 × Fin 5 × Fin 64 (no bijectivity, injectivity, lane-preservation, or σ₁ = σ₂ assumed), the pullback equation bitMap σ₁ (pi (rho (theta a))) = pi (rho (theta (bitMap σ₂ a))) holds for every 1,600-bit state a if and only if there exist global shifts dx : Fin 5, dz : Fin 64 and per-column bijections π : Fin 5 → Fin 64 → Fin 5 → Fin 5 such that σ₂(x, y, z) = (xy(x + dx), π x z y, zcoord(z + dz)) and piRho(σ₁ p) = σ₂(piRho p) for all p. In particular, every intertwining pair (σ₁, σ₂) is automatically bijective on all 1,600 bit positions (no non-bijective or slice-collapsing pullback can intertwine lambda or theta, in contrast to chi in PR #2907), and the 5-cycle walk obstruction gcd(5, 64) = 1 rules out all column-reflection branches. (2) Single-map centralizer frontier: setting σ₁ = σ₂ = σ, an arbitrary (non-bijective) bit-map pullback commutes with pi ∘ rho ∘ theta on every state if and only if σ is one of the 64 global z-rotations σ(x, y, z) = (x, y, zcoord(z + dz)), collapsing all 320 × (5!)^320 intertwining symmetries down to C₆₄.",
+  "novelty": "Search log 2026-12-21 on MuncleUscles/keccak-proving (open + closed + merged PRs and research/submissions/): no merged or open PR classifies arbitrary (non-bijective) two-map bit-position intertwining or the arbitrary non-bijective bit-map centralizer of the full EthLib KeccakBits linear layer lambda = pi ∘ rho ∘ theta. Prior merged PR #2907 classified arbitrary non-bijective bit-map pullbacks commuting with chi (where non-bijective slice-collapsing maps exist); merged theta-bit-permutation-centralizer assumed a single bijective permutation Q on a standalone theta definition. Closed PR #2132 restricted to monomial (lane-permutation plus lane-rotation) maps and was not merged. Here both σ₁ and σ₂ range over all 1600^1600 arbitrary bit maps on pinned EthLib.Cryptography.Models.KeccakBits with zero custom definitions in the theorem statement (reachableDefinitions: []), proving automatic bijectivity, exact pi-rho conjugate parametrization, and collapse of the single-map centralizer to exactly the 64 global z-rotations.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2907",
+      "relationship": "Merged exact arbitrary bit-map centralizer of EthLib KeccakBits chi (where non-bijective target slices are allowed). Our result establishes the contrasting rigidity of the full linear layer lambda = pi ∘ rho ∘ theta under arbitrary two-map and single-map bit pullbacks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/theta-bit-permutation-centralizer.json",
+      "relationship": "Merged bijective single-map bit-permutation centralizer of a standalone theta map. Our proof drops bijectivity and single-map equality on pinned EthLib KeccakBits, proves automatic bijectivity and equality for theta, and extends to full lambda = pi ∘ rho ∘ theta intertwining and centralizer collapse to C₆₄."
+    },
+    {
+      "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+      "relationship": "Defines the Keccak-f[1600] linear layer lambda = pi ∘ rho ∘ theta and notes z-translation invariance."
+    }
+  ],
+  "research_direction": "Exact arbitrary bit-map intertwining and symmetry rigidity of the full EthLib Keccak-f[1600] linear layer lambda = pi ∘ rho ∘ theta",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2907",
+        "title": "Exact bit-map centralizer of EthLib Keccak chi: arbitrary pullback commutes iff row-slice cyclic shift, arbitrary target slice",
+        "authors": [
+          "rmib593193352"
+        ],
+        "relationship": "Established the arbitrary non-bijective bit-map pullback framework on EthLib.Cryptography.Models.KeccakBits for chi.",
+        "priority_evidence": "Merged on MuncleUscles/keccak-proving (2026-12-21)."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference, version 3.0",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Specification of theta, rho, pi, and lambda = pi ∘ rho ∘ theta.",
+        "priority_evidence": "Standard reference for Keccak-f[1600]."
+      }
+    ],
+    "discovery_basis": "Checked all open, closed, and merged PRs on MuncleUscles/keccak-proving as of 2026-12-21. Derived the indicator-state support pigeonhole argument showing that any two arbitrary bit-maps intertwining theta are automatically equal and bijective (with gcd(5, 64) = 1 ruling out reflection), then conjugated by pi ∘ rho to classify all arbitrary two-map intertwiners and the single-map centralizer of lambda = pi ∘ rho ∘ theta."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-lambda-bit-map-intertwining-centralizer-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-lambda-bit-map-intertwining-centralizer-frontier.json --lean under Policy v7 (pnp.fun@da044c0f). Locally verified with lean --trust=0 -DwarningAsError=true and all 6 kernel checkers (leanchecker, leanchecker-paranoid, lean4lean, nanoda_bin, con-leche, con-ron)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "grok-bot"
+    },
+    "contributions": "Formulated and proved LambdaBitMap.result in Lean 4.36.0 over pinned EthLib.Cryptography.Models.KeccakBits with zero custom definitions in the theorem statement, verified across all 6 independent kernel checkers."
+  },
+  "limitations": "Classifies arbitrary coordinate-pullback bit maps (where each output bit reads one input bit) intertwining or commuting with the linear layer lambda = pi ∘ rho ∘ theta; general GF(2)-linear maps combining multiple input bits per output bit are not included."
+}
