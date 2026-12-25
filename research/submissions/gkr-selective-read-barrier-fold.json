@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak GKR selective read-barrier folding attains the worker bound with minimal delayed-store payload",
+  "claim": "For a natural-order post-skip Keccak GKR fold, n jobs read four field rows and write two rows each to the left-aligned input arena. With w positive workers and two-phase read/commit scheduling, r waves suffice exactly when n ≤ r*w; slot(j)=j/w attains this. The only same-wave cross-job read dependencies occur for 0<j<min(n,w), so precisely min(n,w)-1 jobs require delayed commits in the specified arbitrary-order immediate-write model, requiring 3200*(min(n,w)-1) field elements for their two 1600-field output rows. After any subset of immediate commits, every remaining job reads its original wave operands. The snapshot wave execution produces the direct fold for every challenge and row, and at binary challenges over a characteristic-two semiring it selects the exact pinned EthLib Keccak bit-state image. No second global destination array is required.",
+  "novelty": "Closest #3756 proved an exact contiguous natural-order wave frontier under strict earlier-wave dependencies, explicitly excluding extra read barriers and cross-job staging. #529 bit-reverses the layout to eliminate alias conflicts. We retain the natural left-aligned layout and permit same-wave readers to complete before staged stores. The new dependency classification identifies exactly which writers need delayed stores instead of staging every job; those occur only in the first wave. The result proves arbitrary immediate-commit-prefix read preservation plus exact output equality and the worker-count lower bound, reducing synchronization rounds with no second arena. For 128 input rows / eight workers, #3756's zero-spare model needed six waves; here four waves suffice with fourteen buffered output rows. Staging payload is counted, not treated as zero memory.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3756",
+      "relationship": "Closest proof: optimal natural-order fold schedules with strict earlier-wave dependency, no read barrier or cross-job staged output. This work changes the explicit model and proves the exact selective staging requirement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/529",
+      "relationship": "One-table parallel fold using bit-reversed ingestion. New natural-order schedule needs no ingestion reordering."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/344",
+      "relationship": "Earlier sequential alias-safe compaction. Current result counts parallel wave throughput and minimum delayed stores in an explicit barrier model."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac6f080/crates/stable_prover/keccak_gkr/src/table.rs",
+      "relationship": "Pinned stable prover table and two outputs / four input rows per worker reference used in #3756. Current artifact models the row fold algebra and address schedule, not Rust execution."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "The official pinned bit-state indexing used by the binary challenge selection result."
+    }
+  ],
+  "research_direction": "I-D Keccak GKR: throughput-optimal natural-order read-barrier folds and exact selective staging",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3756",
+        "title": "Exact worker and storage frontier for natural-order Keccak GKR table folds",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Prior scheduling model and its stated exclusion of staged writes motivate this different model; proof code independently written.",
+        "priority_evidence": "PR #3756 credited 720 points before this contribution."
+      }
+    ],
+    "discovery_basis": "Left-aligned destination pair j overwrites input pair j, whose reader is job floor(j/2). For ascending worker waves that dependency is same-wave only in the first wave. Delaying only those writes closes the read barrier condition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gkr-selective-read-barrier-fold.json",
+    "reproduce": "Run pnp check research/submissions/gkr-selective-read-barrier-fold.json --lean using pinned keccak-proving Policy v7."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "DikaCream selected Keccak GKR optimization; AI assistance developed selective staging and wave correctness proofs. Prior natural-order and bit-reversal work credited."
+  },
+  "limitations": "The minimum staged payload refers to the fixed ascending schedule and arbitrary-order, two-output delayed-store model, not a universal memory lower bound across all placements or synchronization strategies. It counts staged output fields only, excludes registers, transcript, score buffers and worker implementation overhead. The statement verifies snapshot fold semantics and read preservation, not Rust concurrent execution, wall-clock speed or end-to-end GKR soundness. A separate independent simulation tested 6,144 shapes with randomized immediate/commit order; simulation is not a proof."
+}
