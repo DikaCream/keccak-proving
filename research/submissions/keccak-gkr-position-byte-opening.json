@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak GKR input opening without pack transpose: exact position-byte banks and shared pack-segment products",
+  "claim": "For the stable Keccak GKR prover's first open_inputs sumcheck, native EthLib Keccak states have 25 lanes of 64 bits, segments and packs of sixteen low-index instances. A direct position-byte lookup bank realizes all 256 bit selections for each of eight bytes, shared across every segment and pack. The selected Lean theorem proves, for arbitrary native states and ring weights, the existence of these explicitly specified tables and exact equality of the new per-instance vector with the old active-slot pack-fold dot products. Instead of transposing 64 packs and multiplying every weighted position in every low instance, gather eight position-byte subset sums per word, add over the 25 lanes, then scale each whole segment score with a precomputed shared pack-segment coefficient. The executable schedule requires 17*P*S general field products for P packs and S segments, versus 16*1600*S in the sparse baseline, excluding common slot-weight preparation and subsequent sumcheck. At P=128 and S=2 this is 4,352 versus 51,200 (11.76-fold reduction) and eliminates 1,600 first-pass 64x64 transposes. The source additionally proves complete padded-slot equivalence with arbitrary spare words, native FIPS position mapping and equality of the subsequent replay for every adaptive low-challenge function; the second commitment opening and verifier are unchanged. The independent C++ replay matches the per-instance vector in all 24 supported-depth/batch combinations.",
+  "novelty": "The credited #323 eliminates spare-slot multiplications, #540 streams two passes, #3001 reduces pack-axis lookup memory, and #3796 shares pack-weight equality tables. This contribution changes the first arithmetic pass itself: it transposes the order of contraction, not the bits, uses arbitrary position-weight banks (rather than pack equality banks), and shares one pack-segment coefficient across sixteen instances. The direct byte lookup reads native 64-bit words; no 64x64 pack transpose or per-position field multiplication is needed for the first sumcheck vector. A lane-local table can be reused across a tile of packs and all segments; materializing one tile bounds scratch without retaining all pack-folded slices. A seven-bit complement table is also proved equal to the full byte bank as a storage alternative; the measured fast implementation uses full banks. The result is a concrete arithmetic tradeoff for the pinned input commitment opening, not a generic scheduling lemma or new cryptographic soundness bound.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/184",
+      "relationship": "Establishes the native input opening semantics and adaptive low-point evaluation. Our new algorithm replaces the first per-instance contraction and leaves that exact later opening unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/323",
+      "relationship": "Closest sparse baseline: removes zero-weight spare-slot products from the stable input opening, retaining the pack-axis transposed weighted slices. We compare against this active-slot arithmetic count, not the denser padded implementation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/540",
+      "relationship": "Closest streaming baseline: two-pass input opening accumulating per-instance totals before low and replaying the later row. Our first pass replaces its pack-axis transpose and per-position field products by native position-byte subset lookups and shared pack-segment coefficients. We retain its replay model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3001",
+      "relationship": "Optimizes storage of the 64-pack weighted-bit lookup tables after pack-axis transposition; does not contract native 64-bit words along the position axis."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3796",
+      "relationship": "Shares a low equality lookup table across pack chunks and scales each group's result. Here the first opening phase tables use arbitrary Keccak position weights, independently of the pack and segment; no pack transpose is performed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/695",
+      "relationship": "Factors segment weights in the final verifier opening. The proposed change belongs to the prover's pre-low per-instance vector, rather than the final verifier's single opening scalar."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3006",
+      "relationship": "Proves a retained-state bound for single-pass openings. This is a replay-compatible first-pass arithmetic optimization; no new single-pass storage lower bound is claimed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3588",
+      "relationship": "Proves and benchmarks byte-shuffle optimization for product and post-skip table kernels. Here the input opening uses position-byte banks without the transposed pack fold, not those product-table shuffles."
+    }
+  ],
+  "research_direction": "Transpose-free first-pass Keccak GKR commitment opening using native position-byte banks",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/540",
+        "title": "Stream the leanVM Keccak GKR input opening in two passes",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Closest streaming baseline: two-pass input opening accumulating per-instance totals before low and replaying the later row. Our first pass replaces its pack-axis transpose and per-position field products by native position-byte subset lookups and shared pack-segment coefficients. We retain its replay model.",
+        "priority_evidence": "Credited public PR #540, merged 2026-12-11T18:24:15Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/323",
+        "title": "Eliminate zero-weight slot products in the stable Keccak GKR input opening",
+        "authors": [
+          "alaminvyn"
+        ],
+        "relationship": "Closest sparse baseline: removes zero-weight spare-slot products from the stable input opening, retaining the pack-axis transposed weighted slices. We compare against this active-slot arithmetic count, not the denser padded implementation.",
+        "priority_evidence": "Public PR #323 closed without merge on 2026-12-12; its sparse contraction is also discussed and used by merged #540."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3796",
+        "title": "feat(keccak): share one lookup table across all input opening chunks",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Shares a low equality lookup table across pack chunks and scales each group's result. Here the first opening phase tables use arbitrary Keccak position weights, independently of the pack and segment; no pack transpose is performed.",
+        "priority_evidence": "Credited public PR #3796, merged 2026-12-24T02:34:52Z."
+      }
+    ],
+    "discovery_basis": "Exchange the high-pack equality and weighted Keccak position sums so each packed word is scored on its native lane bytes before any high-pack combination. Define explicit full and complement subset tables, derive the native 25-lane contraction and map the complete padded slot grid, then replay against the pack-axis transpose baseline and count field operations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-position-byte-opening.json",
+    "reproduce": "Run pnp check research/submissions/keccak-gkr-position-byte-opening.json --lean with current pinned Policy v7. Selected theorem KeccakDualOpening.result. The source contains a standalone C++20 replay: extract the final C++ block, compile g++ -O3 -std=c++20 -mpclmul -msse4.1 replay.cpp -o replay and run. It checks all 256 compact/full bank addresses, 10,000 polynomial-basis CLMUL products against a scalar multiplier, and 24 shape configurations (P=32,128,256, eight segment counts) with seven alternating trials. At P=128,S=2 median first-pass model time 2.075 ms versus 0.625 ms; timings are model-only, not native leanVM or end-to-end protocol measurements."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "ChatGPT",
+      "harness": "codex"
+    },
+    "contributions": "Contributor-directed formalization of native byte-position lookup and shared coefficient contraction, padded commitment and replay equivalence, arithmetic count and independent executable replay based on pinned layout."
+  },
+  "limitations": "Counts general field multiplication calls in the first input-opening pass only, assuming one materialized pack-segment coefficient reused by sixteen low instances; common slot-weight preparation, equality tables, later replay, PCS and transcript costs are excluded. The lookup implementation trades table construction and field additions for multiplications and transposes. The benchmark is a standalone C++ polynomial-basis GF(2^128) model using PCLMUL and arbitrary complete commitment words, not an end-to-end LeanVM Rust binary-tower benchmark. The full banks use 2,048 field entries per lane tile plus 16*min(tile,P)*S partial scores and 16 totals in the explicit loop; the smaller complement variant uses 1,024 bank entries but was slower in local tests. Large P can favor the original path. No new soundness theorem, field-specific multiplication speedup, or claim to minimize total memory or runtime."
+}
