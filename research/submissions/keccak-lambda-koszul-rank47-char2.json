@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f[1600] native lambda and GKR terminal evaluator require at least 47 separable terms in characteristic two",
+  "claim": "The exact singleton wiring tensor of pinned EthLib pi(rho(theta)) and its weighted-input-depth terminal extension each require at least 47 coordinate-separable products over every field of characteristic two. Project the five-by-five (y,ay) coordinate factor onto five coordinates, and apply the degree-three to degree-four exterior (Koszul) flattening. In the complement-pair basis its five-by-ten wedge matrix has column values v_b e_a + v_a e_b. Each separable term gives a rank-at-most-four block after flattening, since the nonzero projected vector annihilates the block; a zero vector gives the zero block. A 185-row, 185-column minor of the actual 200-by-250 flattened native wiring tensor has a binary inverse certificate. All rows are checked against the actual kernel wiring and all inverse combinations are checked using exact bit-vector XOR, which lifts to every characteristic-two field. Thus 185 <= 4n implies n >= 47. Taking singleton input-depth weights embeds the tensor in the GKR terminal evaluator, so the same lower bound applies there.",
+  "novelty": "PR #4441 proves flattening ranks 25,25,40 and interval [40,73] for the native lambda tensor; #4528 improves that to [41,72] over general nontrivial rings using a rank-one hole minor and a signed upper decomposition. Neither uses a projected exterior flattening of the native lambda tensor. This proof gives a six-term strengthening in the characteristic-two setting via a 5-dimensional projection, the annihilator of each rank-one wedge block, and an exact 185-minor certificate. The closed-form lambda prerequisite is adapted with attribution from #4528, not claimed as new mathematics. The upper decomposition is unchanged, no jackpot is claimed.",
+  "limitations": "This is a lower bound on coordinate-separable term count in the same exact native lambda and weighted-depth GKR evaluator model as #4528. It is not a lower bound on unrestricted XOR/AND circuits, is not a new upper bound or runtime optimization, and does not prove the whole GKR protocol soundness. It applies to fields of characteristic two, not all commutative rings or odd-characteristic KoalaBear fields. No claim on the exact minimum within the residual interval [47,72].",
+  "research_direction": "I-D: Native Keccak lambda GKR terminal evaluator, projected exterior tensor-rank lower bound.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4528",
+      "relationship": "Closest earlier record, [41,72] for all nontrivial rings; adapted closed-form lambda wiring lemmas with attribution. The new rank lower bound uses projected exterior flattening rather than the earlier nilpotent argument."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4441",
+      "relationship": "Original coordinate GKR wiring tensor, terminal extension and flattening ranks 25,25,40. The present result specifically strengthens its lambda tensor lower bound in characteristic two."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned native theta/rho/pi bit definitions underlying the exact singleton kernel."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718/doc/leanvm/body/c-keccak-gkr.tex",
+      "relationship": "Annex C uses linear-map transpose on the weighted-depth terminal expression across the paired 24-round GKR protocol; the characteristic-two setting motivates the tighter lower bound."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4528",
+        "title": "Keccak lambda wiring tensor rank interval [41,72]",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Closed-form singleton wiring prerequisite and earlier rank interval. The prerequisite is reproduced with attribution; all projected wedge and rank-certificate work is new.",
+        "priority_evidence": "Merged PR #4528 on 26 December 2026; credited 225 points."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4441",
+        "title": "Keccak-f[1600] coordinate GKR wiring tensor CP rank",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Defines the separable tensor and terminal extension cost problem with earlier 40 lower bound.",
+        "priority_evidence": "Merged public PR #4441."
+      }
+    ],
+    "discovery_basis": "Read pinned Keccak bit-level wiring and Annex C, inspected prior #4441 and #4528, searched PRs for Koszul and exterior lambda tensor rank, evaluated projected exterior flattenings in GF(2), found an exact rank-185 5-dimensional projection and verified the sparse inverse certificate independently."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-lambda-koszul-rank47-char2.json",
+    "reproduce": "Run pnp check research/submissions/keccak-lambda-koszul-rank47-char2.json --lean on the pinned verifier; proof constructs a projected exterior flattening, checks each selected native row and sparse inverse XOR certificate, factors any length-n decomposition through rank <= 4n, and reduces the terminal evaluator to its singleton weights."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "New projected Koszul flattening, characteristic-two block factorization, exact independent 185-minor binary inverse certificate, and Lean proof linking the rank lower bound directly to the native lambda kernel and terminal GKR evaluator."
+  }
+}
