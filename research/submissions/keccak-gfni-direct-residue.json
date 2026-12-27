@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak GKR GFNI skip: exact 22-residue reconstruction frontier and direct field-evaluation fusion",
+  "claim": "For the pinned experimental leanVM Keccak skip, the first 22 native degree-eight residue roots admit an exact linear decoder for all 176-coefficient vectors; the explicit inverse lives in the proof rather than the statement. The 16 exact RMFE embedding columns have 47-dimensional carry-less product span, with explicit binary certificates for each monomial; shifts by the 128 weight coefficients span every degree below 174. The first 21 native residue roots cannot reconstruct every vector in that degree range. A direct map from the 22 residues to any binary-linear 128-bit evaluation (in particular field evaluation at the sampled s) agrees with coefficient reconstruction followed by evaluation. The native candidate replaces the per-block 24-to-24-byte CRT output with a 22-to-16-byte evaluation map, then accumulates the original group weights in the field. For a full group of eight slots this changes 72 to 44 affine-map instructions on AVX-512 and 144 to 88 on AVX2, not counting the unchanged residue production, transpose, map setup or field products.",
+  "novelty": "PR #211 already validates 24-residue GFNI skip reconstruction; #3623 gives the exact degree-173 bound for the stable path and a different trace-dual basis setup. Neither gives the 22-root prefix reconstruction frontier, a native embedding-product spanning certificate proving that all 174 coefficient directions occur in the linear span, nor a challenge-dependent direct residue-to-field evaluation map. This result computes an independent inverse certificate and composes it with any binary-linear evaluation, then supplies a native test for the original skip residue layout and weighted accumulation. No proof of the general protocol is repeated.",
+  "limitations": "The 21-root obstruction is for uniform polynomial reconstruction from the native first-21 prefix on degree below 174, not a cryptographic or verifier defect. The direct map applies to linear evaluation; the field-valued aggregation is checked separately against the actual native residue layout. The span is a linear-span statement at the weighted mixed-kernel interface, not a claim that every polynomial is a single honest protocol block. SIMD counts concern the reconstruction subroutine only; the baseline residue producer still computes 24 residues. Portable arithmetic timings exclude setup and are not a full prover or hardware GFNI benchmark. No jackpot or security-strength claim.",
+  "research_direction": "I-D: Native experimental Keccak GKR GFNI skip, exact CRT residue frontier and direct challenge evaluation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/211",
+      "relationship": "Closest prior: 24-degree-eight root CRT and native skip reconstruction correctness. New exact 22-root prefix certificate and direct field evaluation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3623",
+      "relationship": "Stable skip trace-dual conversion and degree cutoff 174. New embedding product spanning certificate and experimental GFNI fused maps; no duplicated trace theorem."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/experimental_prover/keccak_gkr/src/skip_gfni.rs",
+      "relationship": "Pinned native residue root order, byte-map layout and reconstruction loop."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs",
+      "relationship": "Pinned 16 RMFE_EMBED polynomial columns used in the product-span certificate."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/211",
+        "title": "Experimental Keccak GKR GFNI skip residue CRT",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Prior 24-root reconstruction; independent computation and proof of the 22-root map and lower frontier.",
+        "priority_evidence": "Earlier credited PR #211 in the public keccak-proving research history establishes the experimental 24-root CRT."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3623",
+        "title": "Trace dual skip tags and exact 22-byte lookup cutoff",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Degree-bound foundation. This result adds a native embedding-product span certificate and fuses a distinct experimental residue decoder.",
+        "priority_evidence": "Earlier credited PR #3623 in the public keccak-proving research history establishes the stable degree cutoff."
+      }
+    ],
+    "discovery_basis": "Inspected pinned skip_gfni.rs, prover.rs and verifier keccak.rs. Enumerated full-degree GF(256) roots, inverted the binary residue maps, computed exact carry-less RMFE product span and independently tested fused challenge maps and field accumulation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gfni-direct-residue.json",
+    "reproduce": "Run pnp check research/submissions/keccak-gfni-direct-residue.json --lean. Lean verifies native root recurrence, inverse map, product spanning certificates, additive composition and 21-root reconstruction obstruction. The artifact appendix contains the native test, portable C model, inverse columns, and test driver."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Independent exact 22-root matrix and 47-product-span certificates, Lean proof, challenge-dependent direct field maps, native reconstruction test and portable tower-field model."
+  }
+}
