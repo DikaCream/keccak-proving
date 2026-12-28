@@ -1,0 +1,43 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Column-parity-factored 24-round EthLib Keccak-f[1600] GKR: all-field adaptive soundness (>128-bit) and sharp degree 11-to-5 separation",
+  "claim": "Over every finite field K (both char K = 2 and char K != 2), factoring each EthLib KeccakBits.theta step into a 320-wire column-parity sublayer C (5 taps/wire) and a 1600-wire sublayer D (3 taps/wire) followed by pi o rho and iota o chi satisfies: (1) exact 24-round completeness against EthLib.Cryptography.Models.KeccakBits.permutation on every 1600-bit state; (2) exact adaptive 24-round GKR sumcheck soundness proved from scratch via a univariate root bound and adaptive multi-round counting, with at most 1752 * |K|^743 bad challenge tuples in char 2 (73/round across 31 variables) and 3408 * |K|^743 outside char 2 (142/round), giving >128-bit adaptive soundness for every field with |K| >= 2^140 (including GF(2^144) and KoalaBear^5 where |K| = (2^31 - 2^24 + 1)^5 > 2^154); (3) sharp multilinear degree separation via discrete Mobius derivatives: outside char 2, fused KeccakBits.theta has exact degree 11 (top derivative 2^10 != 0), factoring drops max linear-layer gate degree to exact degree 5 on KeccakBits.column (2^4 != 0), and KeccakBits.chi has exact degree 3 (2 != 0) iff char K != 2 and collapses to exact degree 2 iff char K = 2; (4) universal 11-tap sensitivity of every KeccakBits.theta output bit (x, y, z), showing no <11-tap single-layer wiring computes theta while C+D cuts linear-layer wire reads per round from 17,600 to 6,400.",
+  "novelty": "Prior Keccak GKR submissions on this track study signed {-1,+1} 24-round GKR over KoalaBear^5 (#4780), binary-field/RMFE Hybrid MitM-GKR (#4799, #4806), Merkle-tree layered GKR (#3697), or single-constraint theta degree (#3621). This contribution unifies an explicit 24-round column-parity-factored (C+D) GKR trace anchored directly to EthLib.Cryptography.Models.KeccakBits.permutation with a self-contained all-field adaptive 744-step sumcheck soundness proof (covering both characteristic 2 and odd characteristic with explicit >128-bit KoalaBear^5 instantiation), sharp Mobius-derivative multilinear degree lower bounds separating fused theta (degree 11), factored column C (degree 5), and chi (degree 3 vs 2), and universal 11-tap sensitivity for every (x, y, z) coordinate.",
+  "prior_art": [
+    {
+      "reference": "NIST FIPS 202 (SHA-3 Standard, Sections 3.1-3.4) and EthLib.Cryptography.Proofs.Models.KeccakBits (ethereum/EthLib@212d502f)",
+      "relationship": "Provides the pinned 24-round bit-level Keccak-f[1600] specification (theta, column, rho, pi, chi, iota, round, permutation) against which our factored GKR completeness, degree separation, and 11-tap sensitivity are directly proved."
+    },
+    {
+      "reference": "Goldwasser, Kalai, Rothblum (GKR 2008), Delegating Computation: Interactive Proofs for Muggles",
+      "relationship": "Introduces layered sumcheck-based GKR interactive proofs; we specialize and formalize a column-parity-factored 24-round Keccak-f[1600] GKR schedule with exact all-field adaptive 744-step soundness bounds."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #4780 (signed 24-round Keccak-256 GKR over KoalaBear^5) and PR #4799 (binary-field Hybrid MitM-GKR)",
+      "relationship": "Studies signed {-1,+1} encoding over KoalaBear^5 and Meet-in-the-Middle GKR; our work instead proves a standard {0,1} column-parity-factored (C+D) 24-round GKR across both char 2 and odd-characteristic fields with sharp Mobius-derivative degree 11-to-5 and chi degree 3-vs-2 separation."
+    }
+  ],
+  "research_direction": "All-field soundness-backed GKR layer reductions and exact algebraic degree/wire-read frontiers for 24-round EthLib Keccak-f[1600].",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched open and merged PRs in MuncleUscles/keccak-proving across GKR, sumcheck, column-parity, factored theta, KoalaBear, multilinear degree, and sensitivity topics on 2026-12-28. Confirmed no open or merged PR proves this combined 24-round column-parity-factored EthLib Keccak-f[1600] GKR completeness, all-field adaptive 744-step soundness, and Mobius-derivative degree 11-to-5 / chi char-2 separation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-factored-24r-gkr-all-field-soundness.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-factored-24r-gkr-all-field-soundness.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "cursor"
+    },
+    "contributions": "Designed the column-parity-factored 24-round Keccak-f[1600] GKR formalization, proved completeness against EthLib KeccakBits.permutation, proved the univariate root bound and adaptive 744-step sumcheck soundness, proved the discrete Mobius derivative degree lower bounds and universal 11-tap theta sensitivity in Lean 4.36.0, and verified with all six independent checkers."
+  },
+  "limitations": "The soundness theorem bounds adaptive cheating strategies whose per-step univariate error polynomials satisfy the stated degree bounds (73/round in char 2, 142/round in odd char) over any finite field domain; it does not formalize Fiat-Shamir random-oracle compilation, concrete polynomial commitment openings, or Rust prover implementation benchmarks, and does not claim a new multiplicative AND-gate lower bound for 24-round Keccak-f[1600]."
+}
