@@ -1,0 +1,37 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact width frontier of t-coordinate-private GF(2)[X] RMFEs for EthLib Keccak chi channels",
+  "claim": "For every k, t, d and every t-coordinate-private linear GF(2)[X] RMFE R : Scheme k t d packing k binary Keccak chi AND channels in degree < d: (1) t-coordinate privacy of R.mask holds iff every nonzero v in dualCode d R.mask has hammingWeight v >= t + 1, and finrank (dualCode d R.mask) >= k; (2) Strict Codimension-Jump Theorem: for all k >= 2 and t >= 1, finrank (dualCode d R.mask) >= k + 1 strictly (separating t-private RMFEs from linear secret sharing via polynomial-product kernel rigidity and UFD factor counting over ZMod 2[X]); (3) universal width lower bounds griesmer k (t + 1) <= d (k >= 1, t >= 1), griesmer (k + 1) (t + 1) <= d (k >= 2, t >= 1), 2^(k+1)*(d+1) <= 2^d (k >= 2, t >= 2), and 2^(k+2)*d <= 2^d (k >= 2, t >= 3); (4) exact sharp frontiers with explicit witnesses: d*(1, t) = t + 1 for all t >= 1, d*(2, 2) = 6, d*(2, 3) = 7, and d*(3, 2) = 7; (5) pinned to EthLib.Cryptography.Models.KeccakBits.chi: width floors d >= 10/11 (row k=5), d >= 31/32 (slice k=25), d >= 72/73 (lane k=64) at t = 2, 3, plus mask-invariant KeccakBits.chi evaluation.",
+  "novelty": "Prior keccak-proving RMFE results (#3241) cover only blinded and 1-private polynomial RMFEs (where dual minimum weight is 2 and width is linear). This submission establishes the first general t-coordinate-private GF(2)[X] RMFE width theory for all k >= 1 and t >= 1: it proves exact dual-code equivalence, a strict codimension jump dim(M^perp) >= k + 1 for all k >= 2, t >= 1 (showing RMFE multiplication strictly beats the secret-sharing dimension floor k via kernel divisibility and ZMod 2[X] unique factorization), universal binary Griesmer and Hamming sphere-packing lower bounds, four exact sharp frontiers including the infinite family d*(1, t) = t + 1 and explicit cyclic/CRT witnesses at (2,2,6), (2,3,7), (3,2,7), and end-to-end KeccakBits.chi channel-packing floors and correctness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3241",
+      "relationship": "Extends blinded and 1-private GF(2)[X] RMFE bounds to arbitrary t-coordinate privacy (t >= 1) with strict codimension-jump separation, Griesmer/Hamming bounds, and sharp higher-t witnesses."
+    }
+  ],
+  "research_direction": "Exact GF(2)[X] t-coordinate-private RMFE width bounds and sharp witnesses for KeccakBits.chi binary channel packing",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Combined linear-functional t-privacy duality, polynomial-product kernel rigidity + ZMod 2[X] UFD factor counting (proving strict codimension jump dim(M^perp) >= k + 1 for all k >= 2, t >= 1), binary Griesmer residual-code induction and Hamming sphere-packing bounds, explicit cyclic/CRT polynomial witnesses, and direct anchoring to EthLib KeccakBits.chi."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/t-private-poly-rmfe-frontier.json",
+    "reproduce": "Run pnp check research/submissions/t-private-poly-rmfe-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Grok Bot",
+      "harness": "Grok Bot",
+      "effort": "high"
+    },
+    "contributions": "Derived and formalized the t-coordinate-private GF(2)[X] RMFE duality, Strict Codimension-Jump Theorem, universal Griesmer and Hamming sphere-packing width bounds, exact sharp witnesses for d*(1,t), d*(2,2), d*(2,3), d*(3,2), and EthLib KeccakBits.chi channel-packing bounds and correctness."
+  },
+  "limitations": "Applies to linear GF(2)[X] polynomial RMFEs whose coordinate privacy is enforced by a linear mask subspace M <= degLt d; non-linear or extension-field encodings and exact sharp witnesses for k >= 4 at t >= 2 remain open."
+}
