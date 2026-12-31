@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak GKR: one challenge power bank for the basis, modulus, skip and tail",
+  "claim": "PowerReuse.result proves that a shared 576-power sequence and 72 byte-evaluation maps reproduce every required prefix, the separate power-basis columns, the separately computed modulus precursor, and the evaluation of packed chi coefficient bytes constructed from pinned EthLib pre-chi states. It holds for arbitrary power recurrence operations, arbitrary prefix lengths within the native bank, and every packed state and coefficient suffix. The native prover uses the unchanged original Gaussian elimination, Barrett reduction, bit packing, protocol, field, and transcript; only power generation and byte-table setup are shared.",
+  "novelty": "The current native PowerField::new builds the 192 basis powers, independently walks 192 powers for the modulus precursor, and builds a 24-byte evaluation bank. Layer::skip_sums separately builds a 56-byte bank; Round::new builds a 72-byte bank at the same challenge. The one-bank implementation generates 576 powers instead of 1600, builds 72 instead of 152 tables, eliminates 20,400 table-entry additions, and preserves exact output at every prefix. Evaluation table construction totals 933,888 bytes vs 442,368 bytes of F192 row payload across those calls, not peak RSS. Native replay on leanVM 4747573c with Rust 1.101.0: three complete positive proofs (600/8, 600/4, 2048/24) verified and 516,432 proof bytes matched the independently compiled reference byte for byte. For 256 sampled native layer points, isolated setup median 91.003 ms reference, 26.056 ms shared, 3.49x. Nine alternating full-proof runs on this shared host showed median 57 to 46 ms, 54 to 53 ms, 77 to 77 ms respectively; no general full-proof speedup claimed. Exact table/model tests compared 9,961,472 entries and 12,288 polynomial evaluations.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/246",
+      "relationship": "Prior PowerBasis and PolyEval arithmetic correctness; does not share all three native evaluation banks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/276",
+      "relationship": "Prior Barrett and split multiplication semantics; unchanged here, only the common challenge power generator and lookup banks are reused."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/674",
+      "relationship": "Prior equality-table marginal reuse in the layer. Distinct from the challenge power-basis setup."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/4747573cd981f0cd73c042486ced6bc698fb5682/crates/prover/keccak_gkr/src/basis.rs",
+      "relationship": "Exact native powers, basis columns, byte_sums and PolyEval layout."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/4747573cd981f0cd73c042486ced6bc698fb5682/crates/prover/keccak_gkr/src/power.rs",
+      "relationship": "Native basis/modulus and 24-byte evaluation setup."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/4747573cd981f0cd73c042486ced6bc698fb5682/crates/prover/keccak_gkr/src/prover.rs",
+      "relationship": "Native 56- and 72-byte evaluations at the same layer point."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned actual theta, rho, pi bit-state model for the source packed chi coefficient polynomial."
+    }
+  ],
+  "research_direction": "Reduce the fixed setup cost of native Keccak-specific GKR layer challenge arithmetic while preserving all existing polynomial evaluations.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Inspected the public native source and prior basis/table proposals, isolated duplicate buffers, formulated the prefix equality and verified the share-only implementation against the unchanged source."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-shared-power-basis.json",
+    "reproduce": "Run pnp check research/submissions/keccak-shared-power-basis.json --lean. The Lean source comment includes BEGIN_REFERENCE_PATCH/END_REFERENCE_PATCH and BEGIN_SHARED_PATCH/END_SHARED_PATCH. Apply one patch each to independent leanVM 4747573cd981f0cd73c042486ced6bc698fb5682 checkouts, use isolated CARGO_TARGET_DIR values, Rust 1.101.0; cargo test --locked --release -p keccak_gkr shared_power_basis_positive_replay -- --nocapture --test-threads=1 and power_basis_setup_bench_positive. Compare full proof files from POWER_REPLAY_DIR and timing medians. Only generated positive test inputs are used."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Inspected native call sites and prior art, designed the one-bank layout, implemented the prefix consumers and positive replay, and proved the exact recurrence and bank prefix equalities."
+  },
+  "limitations": "This is an algebraic equality of list powers, bank tables and prefix evaluations, not machine-code refinement or cryptographic soundness proof. The unchanged basis inversion is not optimized or re-proved. The packed source is the actual 16-channel RMFE constants and pinned EthLib pre-chi states; the generic arbitrary prefix theorem covers all later coefficient buffers. The counts refer to explicit setup iterations and evaluation-map payload, not total prover time or RSS; inverse-basis tables, Barrett, inputs and other scratch are excluded. Benchmarks are on a shared machine; complete proof timing varied by shape. No security parameters, verification rules or transcript are changed."
+}
