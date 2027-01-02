@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exactly 612 two-input Boolean responses for EthLib Keccak-256 final-block validity",
+  "claim": "KPR.optimum checks whether some cut in a 136-byte block begins the EthLib paddingByte suffix. Toggle the final high bit. Any fixed list of arbitrary Boolean functions on pairs of the 1088 bits whose answers determine validity needs at least 612 responses. One layout and decoder attain 612. The proof constructs both. Fix the reported bits before independent uniform field weights. Sumcheck the weighted disagreement count over two halves using affine endpoints chosen after the weights and a fresh uniform field point. With exact terminal evaluation and field size at least 2^129, honest valid reports always pass with zero endpoints. Invalid blocks or incorrect reports pass with probability at most 2^-128.",
+  "novelty": "Leaf elimination gives disjoint supports with equal replies in any component with fewer edges than vertices. External bits can separate those supports unless the component consumes at least two high positions, counting position zero as an extra resource. This raises the coverage floor from 544 to 612. A shared high-bit condition gates two responses across each byte pair.",
+  "limitations": "Counts deterministic fixed Boolean responses for one padding input layer. Repeated positions and overlapping pairs are allowed. The sumcheck assumes an exact evaluation of the folded residual. No opening cost, runtime, full permutation or transcript claim.",
+  "research_direction": "Keccak padding witness verification and sumcheck",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5374",
+      "relationship": "Arbitrary byte lookups with XOR accumulation. Here pairs can overlap across bytes and the decoder is unrestricted."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5372",
+      "relationship": "Global equations with a Boolean degree budget. Total degree alone gives only 544 pair responses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5360",
+      "relationship": "Additive KoalaBear reads, including adaptive reads. Those queries have different support and alphabet."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5411",
+      "relationship": "Counts attainable additive scores. The present converse relies on sparse incidence and disjoint supports."
+    },
+    {
+      "reference": "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.CCC.2022.19",
+      "relationship": "The Composition Complexity of Majority supplies background on the unrestricted decoder model."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived independently from pairing seven high positions per byte and testing the remaining mixed pairs by connected components. Uses standard affine sumcheck."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-pair-reads.json",
+    "reproduce": "Run the pinned Policy v7 Lean verifier on KPR.optimum."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex developed the construction and Lean proof.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Independent discovery, prior-work comparison, formal proof and local validation"
+    }
+  }
+}
