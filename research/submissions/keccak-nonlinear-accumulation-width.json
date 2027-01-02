@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Nonlinear Keccak chi accumulation: six products on 64 channels need at least 182 right coefficients at left width 64",
+  "claim": "At bit (0,0,0) of k independent EthLib states, take the complemented first neighbor and the second neighbor as two k-bit words. Let arbitrary functions A and B encode these words as binary polynomials of coefficient widths at most a=k+c and b. Suppose a function D of the unreduced sum of exactly 2r such products returns the XOR of the native chi bit changes in every channel for every batch. For 0 <= t < r put M(t)=2^(t+1)-2 and N(t)=(t+1)2^t. Then sum_t max(a-M(t),0) <= b + max(r-1,0) + c sum_t N(t). Neither additivity nor preservation of zero is assumed.\n\nFor k=64 and r=3, the cover degrees are 0,2,6 and the cell counts are 1,4,12. Thus b >= 182 at a=64 and b >= 168 at a=65. For k=2^s, s>=1, c=0 and r=s, summation gives b >= k(s-2)+s+3 with only 2s products. These are arithmetic consequences of the general Lean statement.",
+  "novelty": "For six products the merged total-width bounds give 105/104 and, more recently, 125/124 at these two left widths. The proof replaces the linear test space of the asymmetric packing argument with a counting injection. At level t give every monic binary polynomial p of degree t a row of t+1 independent words. All rows share one polynomial mask f of width max(a-M(t),0). For the common multiple C_t, output A(u_s)+f X^s (C_t/p) in each cell. Reuse the last word of the X^t row as the tag v_t. The only other output is the sum of X^t B(v_t) over all levels.\n\nIf two inputs have equal outputs but their last tags differ at a bit, the tag differences there form a monic pattern p. Crossing the two tuples against the row for p forces the selected word differences to sum to zero at that bit. Yet the selected A differences sum to the tag difference in A, since the weights sum to C_t. Testing against the all-ones word gives a contradiction. The tag then fixes the mask by cancellation. Descending through the levels recovers the input without extending any map linearly. Identical extra pairs on both sides keep each comparison at exactly 2r products.",
+  "limitations": "This is a necessary width for independent batches, not an optimum, an additive decoder theorem or a deployed GKR saving. It does not change the shared additive optimum of 114 at 64 channels. The hypotheses are attainable for positive k: encode bit i at exponents i and ki respectively and read exponent (k+1)i. Distinct ordered pairs have distinct exponents, giving b=k(k-1)+1, or 4033 at k=64.\n\nFor six products at k=64, in order a=64,65, distinguish the merged 105/104 and 125/124 from three unmerged derivations. A separate tag per nonempty difference pattern gives 176/155. The general cover argument formalized here gives 182/168. Specialized derivations give 265/174 under the same hypotheses but are not formalized here. At a=k the left encoder is onto. Comparing two sums against ones makes its inverse affine, so one can realize the weights directly and use six shifts. The projected losses are M(t) for t=0 through 5. At a=k+1 the half-size left image has a difference set containing a hyperplane: any missing difference translates the image to its complement, so missing differences form at most one coset of the stabilizer. Comparing two and three products against ones makes the difference readout well-defined and linear on the hyperplane. Keeping the mask and its shifts through M(t) in that hyperplane costs at most M(t)+1 conditions, giving losses 2M(t) for t=0 through 2. No global priority claim is made.",
+  "research_direction": "Asymmetric binary polynomial packing for fixed-length accumulation of Keccak chi products",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/a96736ab39a1d126c3e9cef41e7de3653b0ebe92/research/submissions/asymmetric-packing-frontier.json#L5-L7",
+      "relationship": "playfaculty used a degree filtration and Frobenius cover for linear encoders and recovery. Here a shared mask and a tag inside each level replace the linear kernel argument. The nonlinear six-product comparisons do not follow by instantiating that linear theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/a96736ab39a1d126c3e9cef41e7de3653b0ebe92/research/submissions/keccak-six-product-width.json#L5-L7",
+      "relationship": "Al Amin used crossed products in shift fibers to prove 8k <= 3(a+b)+6 for arbitrary maps. At 64 channels this requires a+b >= 169. The new count tests all monic patterns at each shift rather than two fixed fibers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/b63ea7163fdb73bcb869f23276158b1bf9330f5d/research/submissions/keccak-chi-projective-fibers-nonlinear-width.json#L5-L7",
+      "relationship": "playfaculty used linked fibers to obtain a+b >= 3k-3 under the same six-product assumption. At k=64 this gives 125/124. The new asymmetric estimate is stronger near a=k but does not replace the total-width bound at balanced widths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/a96736ab39a1d126c3e9cef41e7de3653b0ebe92/research/submissions/keccak-relation-multiplicity.json#L5-L7",
+      "relationship": "Al Amin obtained b >= 343 at a=k=64 by recurrence multiplicities with linear encoders and decoder. Those hypotheses are absent here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/a96736ab39a1d126c3e9cef41e7de3653b0ebe92/research/submissions/binary-rmfe-cross-annihilator-width.json#L5-L7",
+      "relationship": "playfaculty proved 3k <= a+b+3 for arbitrary encoders with additive recovery. Testing against ones here compares actual sums instead of extending recovery to a span. The archived rejection of the weaker 2k result by williamscarried0-netizen concerns this additive setting: https://github.com/MuncleUscles/keccak-proving/blob/8f5b1944d89ee508374730e35d2754fe35696417/reports/pr-5000-6ad71bc49792-e8a987824c30.json#L1"
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/a96736ab39a1d126c3e9cef41e7de3653b0ebe92/research/submissions/ethlib-chi-rmfe-square-root-accumulation.json#L5-L7",
+      "relationship": "playfaculty gave a width-dependent criterion for additive recovery from accumulation with two additive encoders. Identical padding here needs no zero codeword."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/a96736ab39a1d126c3e9cef41e7de3653b0ebe92/research/submissions/exact-binary-packing-64.json#L5-L7",
+      "relationship": "playfaculty established the shared additive width 114 at 64 channels. The present asymmetric constraint on the left width describes a different packing problem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/a96736ab39a1d126c3e9cef41e7de3653b0ebe92/research/submissions/accumulated-poly-rmfe-widths.json#L5-L7",
+      "relationship": "Asuka compared accumulated and single-product widths with a shared linear encoder. The two encoders here can differ and need not be linear."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean#L51-L379",
+        "title": "Keccak state and native chi",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "The decoder target compares the actual native chi output bit with the input bit.",
+        "priority_evidence": "The pinned source defines State at line 51 and chi at lines 353 through 379."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsPermutation.lean#L30-L196",
+        "title": "Keccak lane and bit coordinates",
+        "authors": [
+          "Giulio rebuffo",
+          "Thomas Coratger"
+        ],
+        "relationship": "Giulio rebuffo supplied ofLanes and the packing lemmas used to realize any pair of input bits. Thomas Coratger contributed the flat-index bridge in this range.",
+        "priority_evidence": "The pinned file defines ofLanes at line 30 and proves ofLanes_toLanes at lines 194 through 196."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean#L159-L170",
+        "title": "The native chi bit equation",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "The proof rewrites the output with bit_chi before evaluating the four neighboring bit pairs.",
+        "priority_evidence": "The cited lines give the EthLib bit_chi statement and proof."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/State.lean#L133-L135",
+        "title": "Reading a bit at a lane index",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "State.bit_bitIndex connects the flattened positions in the chi equation to the packed lane bits.",
+        "priority_evidence": "The pinned state proof supplies the coordinate identity used in realization."
+      }
+    ],
+    "discovery_basis": "The starting ideas are the linear polynomial cover by playfaculty and the fixed-length fiber comparisons by Al Amin. The new injection uses independent words for each monic pattern but shares a single mask across all rows of a given degree. Reusing a cell as a tag permits recovery in descending order. The proof derives the cover and the count locally and imports no research artifact."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-nonlinear-accumulation-width.json",
+    "reproduce": "Check theorem result with the full Lean 4.36.0 verifier using the three imports in the artifact."
+  },
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty developed the nonlinear counting argument, Lean proof and comparisons with AI assistance."
+  }
+}
