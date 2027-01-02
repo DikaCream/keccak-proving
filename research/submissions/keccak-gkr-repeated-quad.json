@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak GKR: exact repeated-quad raw and weighted accumulator specialization over the 1600 chi coordinates",
+  "claim": "For the pinned Keccak GKR quad_terms order over all 1600 chi coordinates, a repeated pair [t,u,t,u] requires only three distinct raw sums, and one repeated row [t,t,t,t] only one. The eight expanded sums and arbitrary prior nine-word weighted accumulators are preserved exactly, under explicit zero-product and zero-scaling laws. The native along(j,k) coordinate layout agrees with pinned EthLib KeccakBits.chi. This is a positive arithmetic specialization; the existing general quad continues unchanged.",
+  "novelty": "Pinned power.rs quad_sums computes four split-row products and eight term products per coordinate, even when a caller supplies the same row twice or four times. In prover.rs Round::pass the group-of-two path repeats its row pair, and the padding group supplies one row four times. The specialization computes two split products and three distinct raw sums for a repeated pair, one and one for a single row, and multiplies only the distinct raw sums by the shared task weight before XORing them into the exact original eight accumulator slots. Reduces source-level split products 6400 to 3200 or 1600, raw products 12800 to 4800 or 1600 per full 1600-position quad, and shared task-weight multiplications eight to three or one. No change to general quad, field, protocol or transcript equations. Native replay extends exact pinned power.rs/prover.rs only with test modules, comparing native quad_sums and Round::add on actual generated Keccak Witness/RowMaps rows across 432 positive cases including partial and padded batches (20,736 raw words, 31,104 weighted accumulator words and 3,456 scalar evaluations identical, 3,200 along checks). Local isolated AVX2/PCLMUL stage medians 5.75x one row and 2.65x repeated pair. Pinned and checked latest power.rs/prover.rs blobs byte-identical.",
+  "research_direction": "Keccak GKR post-skip repeated-row arithmetic: direct native specialization preserving all raw quad sums and weighted accumulators.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3484",
+      "relationship": "Exact GKR quad message cache sizes; not the raw native repeated-row arithmetic specialization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4803",
+      "relationship": "Three-round prefix-packet cache bound for repeated padding, not a PowerField vector kernel implementation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3551",
+      "relationship": "Earlier prover's five-lane sweep product optimization, distinct from repeated-quad native split products and raw sums."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/power.rs",
+      "relationship": "Actual quad_terms, quad_sums and native AVX2/PCLMUL arithmetic."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/prover.rs",
+      "relationship": "Actual Round::add and Round::pass repeated row patterns."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned State, chi and stateBit anchor the native cyclic coordinates."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Inspect actual Keccak GKR Round::pass repeated padding / pair rows and PowerField::quad_sums; derive exact eight-term result, implement and positively replay unique-product specialization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-repeated-quad.json",
+    "reproduce": "pnp check research/submissions/keccak-gkr-repeated-quad.json --lean. Native replay: inject BEGIN POSITIVE RUST X86 block before first x86 reduce_row in pinned power.rs, append WRAPPER to power.rs and TEST to prover.rs. Use Rust 1.101.0 RUSTFLAGS='-C target-cpu=native' cargo test --locked --release -p keccak_gkr --lib repeated_quad_positive -- --nocapture --test-threads=1 on AVX2/PCLMUL x86."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Derived formal repeated-quad raw and weighted contraction; implemented positive native vector replay with actual generated witness and exact accumulator comparisons."
+  },
+  "limitations": "Formal theorem uses abstract raw product and task scaling with stated zero laws, not a full compiler or field-arithmetic refinement. Native repeat dispatch is valid only for genuinely repeated rows; no equality assumption about arbitrary rows. Tested vector path requires AVX2/PCLMUL; other architectures remain on existing general kernel. Isolated timing depends on hardware, repeated rows only; no whole-prover speedup or new soundness claim."
+}
