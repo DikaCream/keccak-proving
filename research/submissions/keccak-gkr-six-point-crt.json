@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Reconstruct all 47 Keccak GKR product coefficients with 274 XORs per pack by changing the six GFNI evaluation points",
+  "claim": "SixPoint.result constructs a 274-gate XOR program with all operand and output indices in bounds. Evaluating degree-at-most-46 binary polynomials at bytes 32, 57, 74, 77, 106 and 116 in the GFNI polynomial basis and running the program recovers the 47 unit masks. For arbitrary products and 192-bit weights over the 1,600 positions, its output equals both the 47 weighted coefficients and the 424-gate program of #5151 on the original residues. The theorem checks the physical SLOT gather for all 32 packs, with every address below 1,536. The two register programs differ by 4,800 word XORs over 32 packs. On the native 16-state embedded product the first recovered coefficient equals the weighted sum of bits of the first state's EthLib chi output.",
+  "novelty": "The product kernel exposes 47 coefficient sums. Its six evaluation points are private to the computation. Choosing different degree-eight orbits and representatives changes the binary map before factoring it. The new program is synthesized for these new rows. Lean derives them by byte multiplication modulo x^8 + x^4 + x^3 + x + 1, checks the program on the resulting masks, then transports the certificate through arbitrary weighted sums. The comparison uses two different evaluation maps on the same inputs. It saves 150 of #5151's 424 algebraic XORs per pack and checks the physical gather as well as a direct projection onto EthLib chi.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5151",
+      "relationship": "DikaCream proved the 424-XOR schedule at the original six points. This proof imports that exact program and its correctness theorem. The new map changes both the residues to compute and the reconstruction program."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3120",
+      "relationship": "Changes the representation of the GKR products by communicating 46 scalars. Here all 47 original coefficient sums remain present."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5379",
+      "relationship": "Our earlier 33-product method changes five-lane position messages internally. The GFNI product reconstruction here is a separate kernel."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5380",
+      "relationship": "Our separate work on deferring reductions during position sumcheck does not change the six GFNI evaluation points or the coefficient map."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/products_gfni.rs",
+      "relationship": "The reference product kernel defines EVAL, ONES, CRT and the physical SLOT layout. The new points and XOR program apply to this kernel."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/gf2p8.rs",
+      "relationship": "Provides the byte multiplication convention and the original shared point selection. Leave the skip kernel on its existing constants."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/verifier/src/keccak.rs",
+      "relationship": "Provides the native 16 embedding and projection masks. The first projection mask selects coefficient zero."
+    }
+  ],
+  "research_direction": "I-D. Reduce the cost of the GFNI product reconstruction in leanVM's Keccak GKR prover with identical weighted coefficients.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5151",
+        "title": "Keccak GKR GFNI product CRT: a 424-XOR coefficient reconstruction with exact weighted chi preservation",
+        "authors": [
+          "DikaCream"
+        ],
+        "relationship": "Direct Lean dependency. Provides the baseline program, weighted specification, embedded product and XOR semantics. The new point selection, certificate, address proof and EthLib projection are supplied here.",
+        "priority_evidence": "Credited Keccak record pr-5151-a6a202de56c8-28c6649b7450."
+      }
+    ],
+    "discovery_basis": "Reviewed #5151 and its credited artifact, the Keccak ledger and open PR titles for GFNI, CRT, reconstruction and GKR product changes. Compared #3120 and our position sumcheck work with the live product kernel. Reviewed upstream leanVM GFNI work including #1105 on shared constant generation, #1272 on register stores and #841 on AVX2 products. Concurrent results may be missing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-six-point-crt.json",
+    "reproduce": "Run pnp check research/submissions/keccak-gkr-six-point-crt.json --lean with the pinned keccak-proving Policy v7 environment on Lean 4.36.0. Check SixPoint.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-5151-a6a202de56c8-28c6649b7450",
+      "use": "Apply KeccakCRT.result to identify the old 424-gate execution with all 47 weighted coefficient sums. Use KeccakCRT.run and read for the new program and KeccakCRT.chiProduct to connect its first projection to EthLib chi.",
+      "importance": "The reference execution consumes different residues from the new program. The parent's weighted identity supplies the comparison on the same products and weights and fixes the original register cost."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Used Codex to search for and factor new evaluation maps, write the Lean proof, check native inputs and compare the reconstruction programs. DikaCream supplied the parent machine, reference program, weighted specification and embedded product."
+  },
+  "limitations": "This is a prover implementation equivalence. The product kernel must regenerate EVAL and ONES together with the new reconstruction. Old residue buffers cannot be reused with the new program. The theorem models byte evaluations and the physical layout of accumulated sums. It does not verify the Rust implementation, SIMD intrinsics, generation of the input sums, or prover runtime. A gate counts one XOR of two 192-bit words. The count omits loads, stores, register spills and table generation. The six points are a constructive choice without an optimality claim. All 47 coefficient sums are preserved. Only the first of 16 RMFE projections is additionally related to EthLib chi in Lean. The external protocol is unchanged and no separate soundness bound is claimed."
+}
