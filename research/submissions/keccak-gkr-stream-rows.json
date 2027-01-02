@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Stream Keccak GKR product rows with a 32-entry table and an exact XOR update cost",
+  "claim": "StreamRows.result proves a replacement for the non-GFNI pack_products_buckets row stage. For arbitrary 1,536-bit payloads, 192-bit position weights and initial rows, a 320-tile fold agrees with the direct weighted XOR over all 1,600 positions. Within each five-position tile its executable doubling table uses 26 XORs for 32 entries and every selector reads exactly the intended sum. A separate tight bound applies to the 192-row update on a single tile, for arbitrary completions of packets whose low bit is the corresponding EthLib chi output bit on instance zero. With zero, the five packets, copies and reuse free, let A count nonempty row selectors. The minimum whole-packet binary XOR count with arbitrary old rows is exactly A plus the minimum for those selectors alone, even if old rows can be combined anywhere in the circuit. If every mask of size at least two occurs, the minimum is 26 + A, hence 218 for a fully active dense tile.",
+  "novelty": "Group by the producer's five-position chi tile instead of keeping all 1,600 payloads and regrouping by weight byte. Precompute a five-bit selector per tile and output row. Fill a 32-slot table as each tile arrives and accumulate selected entries before moving on. This permits a 6,144-byte table per live tile in place of the 307,200-byte payload bank. The proof checks the address arithmetic, all 320 tile visits and every row. For the converse, specialize a competing circuit at zero old rows. A gate introducing a new specialized signal has two nonzero specialized inputs. Only gates that introduce no new signal need to be recorded to reconstruct the old-row information of every nonzero specialization. Injectivity forces at least A such recordings, leaving a valid bare selector circuit on the remaining budget. Rotated EthLib chi rows distinguish all masks even with arbitrary correlations in the other 1,535 bits.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2872",
+      "relationship": "The per-byte gate bound maps 1,600 resident payloads to eight fresh rows. This result uses the opposite traversal, immediately updates all 192 existing rows from five producer packets and proves an exact reduction to arbitrary bare selector costs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3588",
+      "relationship": "Two replicated shuffles per half implement byte projection in stable product and post-skip tables. Here a table slot holds a full packed tile sum in the 192-bit weight implementation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/170",
+      "relationship": "Transcribes the stable product polynomial, including ByteMap and block sums. The current theorem verifies a different schedule at the weighted-row interface and counts updates with preexisting row values."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5381",
+      "relationship": "Changes GFNI evaluation points for coefficient reconstruction. This work preserves the original unprojected coefficients on the separate non-GFNI path."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5383",
+      "relationship": "Panel elimination and basis conversion start from a field evaluation point. The row accumulation here precedes that point and changes neither basis nor elimination."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5385",
+      "relationship": "Streams witness reconstruction between retained pre-chi layers. This proposal consumes the witness in the product stage and changes how packed products are combined."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/841",
+      "relationship": "Speeds AVX2 payload production and skips empty digit buckets. A tile-local table replaces the payload bank and digit pass altogether."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/prover.rs",
+      "relationship": "Groups::add_rows and Layer::pack_products_buckets specify the current digit grouping and row equation."
+    }
+  ],
+  "research_direction": "I-D. Reduce per-task storage of leanVM Keccak GKR product rows with exact coefficient preservation and sharp whole-packet XOR bounds.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/prover.rs",
+        "title": "Non-GFNI Keccak GKR product rows and digit grouping",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Source of Part, Groups::add_rows, the producer traversal and the pre-transpose row interface.",
+        "priority_evidence": "Public leanVM Rust source at 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/verifier/src/keccak.rs",
+        "title": "Keccak packing and RMFE projection constants",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "RMFE_PROJECT[0] = 1 makes packet bit zero the first chi output when restricted to the first pack.",
+        "priority_evidence": "Public leanVM Rust source at 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2872",
+        "title": "Prove a sharp 1,839-XOR bound for GKR digit rows",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Supplies the byte-oriented comparison and chi isolation test. This proof uses a different gate decomposition for arbitrary live accumulators.",
+        "priority_evidence": "Credited Keccak record pr-2872-ea2b8882105e-d5e52ef0e852."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3588",
+        "title": "Share AVX2 byte shuffles across product and post-skip tables",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Prior stable-prover implementation of field-sum projection by byte shuffles. No proof dependency.",
+        "priority_evidence": "Credited Keccak record pr-3588-9d604dfcf140-91d256bf91db."
+      }
+    ],
+    "discovery_basis": "Reviewed the refreshed Keccak ledger and open titles, read the nearby byte-row, product and basis work, checked the leanVM source and searched upstream issues and PRs for pack_products_buckets, Groups::add_rows, payloads, scratch, selectors and Keccak GKR memory. Subset doubling is standard. I found no prior proof of this tile update decomposition paired with the full streamed product-row computation. Concurrent work may be missing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-stream-rows.json",
+    "reproduce": "Run pnp check research/submissions/keccak-gkr-stream-rows.json --lean with the pinned keccak-proving Policy v7 environment on Lean 4.36.0. Check StreamRows.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Used Codex to design the schedule and accounting argument, prove the executable row transformation and matching bounds in Lean, and test a Rust implementation. Prior work supplies the weighted-row specification, packed layout and comparison kernels. The proof imports only EthLib and Mathlib."
+  },
+  "limitations": "The exact cost is per tile on a wordwise XOR circuit with independent old rows and fixed coefficient selectors. It excludes bit permutations, SIMD costs, mask preparation, cross-tile sharing and other models. Dense selectors are a condition on weights. No distribution of protocol challenges is assumed. Zero-row skips attain the active-row bound. A branch-free implementation may also add zeros. Scratch figures describe the live backing arrays, excluding output rows, embedding and product temporaries, layer plans, stack padding, allocator overhead and the rest of the prover. The packet model fixes one low bit using RMFE_PROJECT[0] = 1. Lean checks the accumulation map and gate bounds. It does not certify the Rust compiler, full RMFE embedding, transcript, proof system or runtime."
+}
