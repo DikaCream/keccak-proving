@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Share Keccak GKR checkpoint fold tables across segments with a sharp observation bound",
+  "claim": "Stripe.result works over any field of characteristic two. For n committed Keccak checkpoints and k+h segment variables, take B = 2^k and any positive g with n ≤ B g and n ≤ 2^(k+h). The prover can prepare just B full 1,600-bit fold maps and read each state through one of them. A fixed XOR routing into g field elements followed by at most g−1 scalar multiplications per instance gives the exact step sum for every challenge. This includes short final groups, shifted committed outputs and vanishing high weights. The theorem proves the native bit-weighted row identity on arbitrary states and carries it to segment traces with depth × (first + n) = 24 ending in EthLib keccakF.\n\nConversely, at an equality point with distinct subset sums on the n active coefficients and a nonconstant lane fold, any b shared state maps and c XOR observations computing the score on all independent state inputs require b c ≥ n. The maps and joint decoder may be nonlinear. Given a ≠ 1 whose first n powers have distinct subset sums, Lean proves that r_j = a^(2^j)/(1+a^(2^j)) is such a point. The pinned F192 base monomials through degree 23 were separately checked in Rust. Thus for dyadic bank sizes the count ceil(n/B) is sharp in this interface.",
+  "novelty": "Move the high segment factors out of the table builder. Scale the low bank by a nonzero high pivot, then normalize the group totals so one coefficient is free. A parity argument gives a converse even for arbitrary nonlinear preprocessing and decoding. Restrict each checkpoint to two states. Every observation then sees only one varying parity per map. The geometric point turns their missing information into a sharp count.\n\nFor 24 segments, one dense input channel prepares 200 byte columns versus 4,800 and performs at most 23 extra field multiplies per step. At depth 12 it prepares 200 versus 400, with one extra multiplication. Native replay compared 889,856 field outputs per build and 28 full proofs totalling 4,526,576 bytes per build, each byte-identical to its original and accepted by verify_keccak_batch. On one Ryzen 5950X worker at depth 12 and 512 instances the median dense input step-sum time was 1.377 ms versus 0.804 ms. The full Witness::prove median was 21.46 ms versus 20.53 ms. Scaling varied by platform and worker count.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/241",
+      "relationship": "Specifies the segment weights and slot placement. I reuse tables before row scoring and prove an observation bound for the prover."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/695",
+      "relationship": "Factors segment products in the verifier. Here the inputs are individual prover checkpoint states and the resource is the bank of prepared bit folds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3796",
+      "relationship": "Shares a lookup across low pack challenges in the earlier input opening. The new bank shares position-weight maps across segments at fixed step and bounds arbitrary decoders of XOR observations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4841",
+      "relationship": "Partitions the later slot-slice accumulation by slot. The present transform is upstream of the step sumcheck and leaves slot_slices unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5127",
+      "relationship": "Factors the two weight channels consumed by the step sumcheck. Here we construct the actual weighted value columns before that sumcheck."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5354",
+      "relationship": "Compacts byte windows in the CPU caller channel. The new bank targets the other, segment-structured channels and works even on dense weights."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/open.rs",
+      "relationship": "The reference computes scaled slot weights per segment and builds independent BitFold groups. The two calls of interest have offsets one and zero."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/primitives/src/bit_fold.rs",
+      "relationship": "Defines the byte lookup and SIMD table layouts. I keep their operations and change which weights reach the builder."
+    }
+  ],
+  "research_direction": "I-D. Reduce prepared bit-fold tables in leanVM Keccak GKR while preserving every input and shifted checkpoint step sum.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/open.rs",
+        "title": "Keccak GKR opening and step sums",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines both reference checkpoint channels, the byte groups, and the native comparison implementation.",
+        "priority_evidence": "Published leanVM revision 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3796",
+        "title": "feat(keccak): share one lookup table across all input opening chunks",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Shares a lookup across low pack challenges in the earlier input opening. The new bank shares position-weight maps across segments at fixed step and bounds arbitrary decoders of XOR observations.",
+        "priority_evidence": "Public Keccak research PR 3796 opened 2026-12-23T11:38:17Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5127",
+        "title": "Keccak GKR step sumcheck: compact two-channel tensor weights with exact native transcript preservation",
+        "authors": [
+          "DikaCream"
+        ],
+        "relationship": "Factors the two weight channels consumed by the step sumcheck. Here we construct the actual weighted value columns before that sumcheck.",
+        "priority_evidence": "Public Keccak research PR 5127 opened 2026-12-30T06:38:09Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5354",
+        "title": "Keccak GKR: compact 54-byte CPU input-window fold, exact 72-to-56 column budget and opening preservation",
+        "authors": [
+          "DikaCream"
+        ],
+        "relationship": "Compacts byte windows in the CPU caller channel. The new bank targets the other, segment-structured channels and works even on dense weights.",
+        "priority_evidence": "Public Keccak research PR 5354 opened 2027-01-01T14:54:59Z."
+      }
+    ],
+    "discovery_basis": "Checked the Keccak credited ledger, research submissions, open PRs and upstream issues, including step_sums, slot_weights, BitFold, compact input tables and shared opening folds. The previous work acts on verifier products, other axes, or the caller channel."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-segment-bank.json",
+    "reproduce": "Run pnp check research/submissions/keccak-gkr-segment-bank.json --lean with the pinned keccak-proving Policy v7 environment on Lean 4.36.0. Check Stripe.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed the normalized segment bank, geometric separating point and parity lower bound, authored the Lean proof and checked the Rust implementation against the pinned prover and verifier."
+  },
+  "limitations": "The converse counts full-state shared maps and field observations, not total gates, independent row inputs in a valid trace, or every possible algorithm. Each observation is an XOR of a fixed subset of map results before arbitrary final decoding. The construction counts online scalar products after preparing the bank and ratios. It leaves later slot weights, spare slots and the caller channel intact. It does not reduce commitment or proof size. At depth 24 there is only one segment. Sparse weights, portable scalar code and parallel dispatch can favor the existing code. The 4-worker depth-12 reduction at 2,048 instances was slower in one median comparison. Lean proves the checkpoint sum and bounds. Rust execution, timings and the complete proof protocol are outside that theorem."
+}
