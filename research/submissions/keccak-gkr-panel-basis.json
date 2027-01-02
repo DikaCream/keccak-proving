@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Build the 192-bit Keccak GKR power basis in 48 panel sweeps and convert weights with an 18 KiB table",
+  "claim": "Panel.result verifies a four-pivot implementation of the tagged elimination in leanVM's Keccak GKR basis builder. At every panel boundary up to 48, its optional output is exactly the eager first-pivot algorithm of #307 after four times as many pivots, with a checked counter of 278 update positions per successful panel. For arbitrary 192 input columns this preserves failure and all returned values and polynomial tags. Success costs 13,344 logical update positions. A 48 by 16 table of 192-bit tags converts every field-coordinate word to its unique combination of the supplied columns. For every state and all 1,600 position weights, accumulating those tags on the cyclic five-lane Boolean formula and evaluating the sum in the supplied basis gives exactly the weighted bits of EthLib chi.",
+  "novelty": "Within a four-pivot panel an untouched column still carries its original four bits. A 16-entry table maps those bits to a pending XOR on both the value and the polynomial tag. The first-pivot search reads the corrected view and swaps the underlying columns. The selected pivot and earlier pivots in this panel are kept current. For a pending column the new pivot selector is the original bit XOR the correction bit, so all 16 pending corrections can be extended before doing one sweep of the remaining columns. The executable model proves this invariant through arbitrary swaps and failures. Once elimination finishes, grouping tags by the same four-bit slices gives 768 conversion entries in place of 6,144. This is independent of any distribution of the challenge powers.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/307",
+      "relationship": "Direct Lean dependency for eager tagged Gauss-Jordan and its exact inverse theorem. The 192-bit panel execution, counter, compact table and weighted EthLib chi application are new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/246",
+      "relationship": "Proves the earlier experimental basis arithmetic assuming inverse columns. Here the columns are built by the deferred four-pivot algorithm and their inverse selectors are evaluated through a compact table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3623",
+      "relationship": "Direct trace construction of skip tags and the 174-bit evaluation window under its field assumptions. Here the target is the 192-bit conversion builder for arbitrary inputs including failure."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5208",
+      "relationship": "Reuses the challenge powers during setup. This construction changes how the columns are eliminated and how weights are converted once powers are supplied."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5381",
+      "relationship": "Our separate six-point product kernel changes a fixed mapping from GFNI residues to 47 sums. The basis builder here accepts challenge-dependent 192-bit columns and leaves the product kernel unchanged."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/basis.rs",
+      "relationship": "The native PowerBasis::new and to_poly specify the column order, eager loop and 24 byte tables."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/678",
+      "relationship": "Proposes fixed arrays for the same setup sizes. The deferred elimination and four-bit table representation change the algorithm and the sizes."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/prover.rs",
+      "relationship": "The prover converts the position weights used to accumulate the Keccak chi products."
+    }
+  ],
+  "research_direction": "I-D. Reduce the elimination sweeps and conversion table footprint in the Keccak GKR power-basis path, preserving every polynomial tag used by the prover.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/307",
+        "title": "leanVM's Keccak GKR prover, AtS::new: the Gauss-Jordan on the powers of s fails exactly on dependent inputs and returns the unique polynomial of each element",
+        "authors": [
+          "instasamer"
+        ],
+        "relationship": "Direct Lean dependency for the reference semantics and inverse theorem. This extension verifies four-pivot lazy corrections, a counted execution and a compact conversion bank for the current 192-bit case.",
+        "priority_evidence": "Credited Keccak record pr-307-4a64b9c7b6ad-588714c99e35."
+      }
+    ],
+    "discovery_basis": "Reviewed the refreshed Keccak ledger and open PRs for PowerBasis, Gauss-Jordan, elimination, challenge powers, subset tables and tag construction. Read #307 and compared #246, #3623 and #5208. Reviewed the pinned native builder and public leanVM work including #678 and #730. Table-based block elimination is an established technique. The contribution is the exact lazy first-pivot schedule and its proof in this Keccak GKR application. Concurrent work may be missing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-panel-basis.json",
+    "reproduce": "Run pnp check research/submissions/keccak-gkr-panel-basis.json --lean with the pinned keccak-proving Policy v7 environment on Lean 4.36.0. Check Panel.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-307-4a64b9c7b6ad-588714c99e35",
+      "use": "Apply AtS.new_spec at width 192 after proving prefix equivalence to AtS.go. Use the parent pivot and swap operations on deferred columns. The returned tags are converted through 48 small tables and used for the weighted EthLib chi computation.",
+      "importance": "The parent fixes the eager first-pivot reference and supplies the equivalence of success with independence and the unique-tag inverse identity. The panel proof transports both properties to the compact implementation."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Used Codex to design the four-pivot implementation, prove prefix and failure equivalence, check table queries and weighted EthLib chi, and test the Rust implementation. The eager first-pivot definition and inverse theorem come from instasamer's #307."
+  },
+  "limitations": "One charged position is one tagged column update or one table entry initialized or updated. A successful panel charges 16 initial entries, 64 table updates, 4 selected and 6 previous pivot positions and 188 deferred columns. The eager masked implementation visits 192 by 192 positions under the same column convention. Neither figure counts searches, swaps, memory instructions, table queries or elapsed time. The 18 KiB conversion payload uses 48 lookups per weight instead of 24, with no speed guarantee. Lean takes the coordinate columns as inputs. Instantiating them with powers gives the prover application. The proof does not establish field generation, verify Rust, or assert a new protocol security result."
+}
