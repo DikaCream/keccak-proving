@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exactly 271 XOR lookup bits per EthLib Keccak-256 final block even for joint batch validity",
+  "claim": "For every B, sum arbitrary byte-local tables into one finite abelian group of exponent dividing two. If any decoder decides whether all B blocks have an EthLib RATE_256 paddingByte suffix at some independently chosen offsets, the group has at least 2^(271B) elements. KBP.optimum attains this with 271 bits per block. In the proof witness one bit distinguishes a marker at byte zero. Two flags per later byte recognize the marker and continuation. A single binary-field affine sumcheck checks a proposed packet against the fixed input with exact terminal evaluation. In fields of size at least 2^129, valid inputs with the correct packet have an always-accepting reply. Any false packet or invalid batch passes with probability at most 2^-128 for uniform independent address weights and a fresh uniform field point, allowing the reply to depend on the weights.",
+  "novelty": "Complete the three physical byte classes to a four-entry additive tile. Every difference between distinct virtual labels can be realized by two genuine prefixes of opposite validity. For an overriding symbol paired with continuation, choose the lower outcome on the continuing side. This realizes all virtual pair differences without assuming a physical fourth symbol. Orient the pairs across jobs to force one wholly valid batch versus a failing batch. Mixing all jobs and decoding a single conjunction cannot save a bit.",
+  "limitations": "Charges the deterministic XOR packet only. Byte-local computation, decoder, random weights and exact terminal evaluation are outside the bit metric. The terminal checks weighted mismatch sums over the two halves of the 136 positions. No commitment opening cost, runtime saving, full permutation reduction or hash claim.",
+  "research_direction": "Keccak padding witness verification and sumcheck",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5360",
+      "relationship": "Adaptive raw byte linear measurements. Arbitrary per-byte functions with simultaneous XOR outputs have a different capacity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5364",
+      "relationship": "Checks supplied lengths and paired arrays with randomized bit-linear maps. Here an exact summary must decide hidden-cut batch membership."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5368",
+      "relationship": "Counts affine alternatives for one block, without a joint nonlinear lookup packet."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5372",
+      "relationship": "Optimizes degrees for simultaneous Boolean equations. This result charges bits of a joint deterministic XOR summary."
+    },
+    {
+      "reference": "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.CCC.2018.8",
+      "relationship": "Linear sketching background. Here a byte encoder need not respect bit addition and one virtual symbol has no physical representative."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived virtual difference completion from three possible suffix transitions and the need to preserve conjunction. Uses elementary abelian group arithmetic, counting and standard linear sumcheck."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-byte-packets.json",
+    "reproduce": "Run the pinned Policy v7 Lean verifier on KBP.optimum."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex developed the construction and Lean proof.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Independent discovery, prior-work comparison, formal proof and local validation"
+    }
+  }
+}
