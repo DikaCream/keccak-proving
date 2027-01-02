@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f[1600] sumcheck with two draws, two affine reads and one binary remainder per 38 rows",
+  "claim": "Fix 25 EthLib states before either draw. One list of offsets works for every binary power basis of GF(2^192) with generator g, every choice of distinct nodes on each axis and every cover of the 7680 round, row and slice triples by 203 groups of 38. The proof supplies a setup.\n\nInterpolate the two tables down their columns. The sum F of corresponding column products has degree at most 404. Its 203 node values lie in {0,g^95} exactly when all states are the correct round prefixes and the last equals keccakF of the first.\n\nSend P with those degree and node constraints. At uniform r, interpolate the column values across 39 nodes to get A and B. The reply M(r) has degree at most 76 and must sum to P(r) over these nodes. At independent uniform z compare M(r)(z) with A(z)B(z). Both reads preserve ternary XOR.\n\nA correct trace passes everywhere with F and AB. Otherwise, or for P different from F, every adaptive strategy rejects at least (q-404)(q-76) pairs for q=2^192, counting malformed packets as rejection. Thus error is at most 480/q < 2^-183.",
+  "novelty": "Each group leaves one bit at exponent 95. The offsets place its 190 discrepancies at distinct other powers. A 39th column pairs one with the sum of all affine corrections, leaving two trace reads and no residual oracle. The 203 bits and 202 fresh evaluations determine P. The node sum and 76 nonconstant coefficients determine the reply since 39 equals one in the field.",
+  "limitations": "Exact affine evaluations, not two memory accesses. No authentication, Fiat-Shamir or deployed verifier guarantee. The packets use 278 field elements plus 203 bits, or 6,698 bytes excluding reads. No bandwidth comparison.",
+  "research_direction": "Binary-field sumcheck for all 24 Keccak-f rounds",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/eec961218473ceb277ebb028fbab9a30d98e50b3/research/submissions/keccakf-quotient-row-sumcheck.json#L5-L7",
+      "relationship": "playfaculty supplies the one-product nuisance identity. One global ignored coefficient and binary folds become 203 binary remainders and an adaptive 39-node sum."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/4fb9ff5e7f06028850cb6ade7060ec7b91c0b8a0/research/submissions/keccak-thirty-row-quotient-sumcheck.json#L5-L7",
+      "relationship": "Lord-Bogdanoff uses a 30-row vanishing quotient and ten reads over KoalaBear^5. Here 38 rows share one allowed bit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/5318fc3880f81d661b485a7037d728fc1bf45260/research/submissions/keccak-pack16-rectangular-sumcheck-optimum.json#L5-L7",
+      "relationship": "Lord-Bogdanoff optimizes a quartic test with four reads on sixteen traces. Here two affine reads suffice for one trace."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/43e6ec5eb73135c0ca6e0b5906f32c3e8fa874b5/research/submissions/keccak-row-biproduct.json#L5-L7",
+      "relationship": "Al Amin uses two products per Boolean row in odd characteristic, not a shared binary remainder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/d45a181049865d2d36ebc8cd5ce425e7d0bcd428/research/submissions/keccakf-paired-word-gkr-optimal-binary-switch.json#L5-L7",
+      "relationship": "playfaculty packs input and midpoint words. Here all round boundaries enter the check."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean#L40-L413",
+      "relationship": "Thomas Coratger defines ROUNDS, State, RC, iota, round and keccakF at 40, 51, 195, 384, 390 and 396."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/basis.rs#L16-L35",
+      "relationship": "Tom Wambsgans checks that powers span 192 bits. Field size context only."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/witness.rs#L405-L410",
+      "relationship": "Tom Wambsgans describes segment commitments, not a full trace. Sliced layer context: https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/witness.rs#L495-L497"
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean#L48-L181",
+        "title": "Linear step and bit equations",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "Proves affinity and identifies the row errors.",
+        "priority_evidence": "lambda_xor at 48, bit_chi at 159 and bit_iotaWith at 173."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/State.lean#L112-L144",
+        "title": "State bits",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "Turns covered bits into state equality.",
+        "priority_evidence": "State.ext_bit at 112, State.bit_xor at 128 and bitIndex_injective at 138."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Steps.lean#L105-L106",
+        "title": "Round constants",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "Exposes iota for cancellation.",
+        "priority_evidence": "iota_eq_iotaWith at 105."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Rounds.lean#L20-L108",
+        "title": "Round prefixes",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "Identifies every prefix and endpoint.",
+        "priority_evidence": "Round laws at 20, 24 and 35, keccakF_eq_rounds at 66 and round_eq_lambda at 107."
+      }
+    ],
+    "discovery_basis": "I chose 38 pairs with disjoint error powers around the shared coefficient. Keeping its parity instead of eliminating it allows direct interpolation. The kernel checks the list without research imports."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-binary-remainder-grid.json",
+    "reproduce": "Check result in Lean 4.36.0 with the listed imports."
+  },
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty developed the packing, reduction and proof with AI assistance."
+  }
+}
