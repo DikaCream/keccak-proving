@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Sharp additive score range for EthLib Keccak-256 final-block validity",
+  "claim": "KSR.optimum decides whether a 136-byte block has a paddingByte suffix at some unknown cut. Use low-bit-first order with the final high bit toggled. Start counts (v,u) at (0,1). In each byte replace v by v+u once, then replace u by v+u seven times using the current pair. In any cancellative commutative additive monoid sum one fixed contribution per bit position and value. If equality of scores implies equal validity, at least v distinct valid scores and u distinct invalid scores occur after 136 bytes. An explicit natural score lies below v+u and is below v exactly on valid inputs, attaining both minima. An affine sumcheck checks the reported score by splitting off the byte low bits. Over any finite field of characteristic at least v+u and size at least 2^128, valid inputs with the true score have an always accepting reply. For an invalid block or incorrect score, any fixed endpoint pair passes on at most a 2^-128 fraction of uniform field challenges with exact terminal evaluation.",
+  "novelty": "Count the two output classes separately. At each set bit the new output is forced by its position, so a translated copy of the entire previous image must inject into that class. The opposite class survives on zero. To meet both demands simultaneously, align intervals by charging an unset low bit the old invalid width and a set high bit the old valid width. This yields a tight image bound against arbitrary decoding even though the construction only needs a threshold.",
+  "limitations": "One padding input layer. Counts distinct attained sums. Assumes exact evaluation of the folded low-bit and other-bit contributions. No opening, bit extraction, decoder, storage or runtime bound, no small-characteristic implementation, and no claim of full permutation or transcript verification.",
+  "research_direction": "Keccak padding witness verification and sumcheck",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5342",
+      "relationship": "Length recovery from promised valid scalar bytes. Its field-span potential does not count attainable scores of either validity class."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5360",
+      "relationship": "Randomized fixed and adaptive scalar byte measurements. Neither its byte alphabet nor its indexing argument determines a deterministic bit-local image."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5374",
+      "relationship": "XOR of arbitrary byte lookups for joint validity. A virtual fourth XOR label cannot price cancellation in general additive targets with separate bit inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5372",
+      "relationship": "Simultaneous Boolean equations for the same suffix predicate. An equation degree budget is different from the number of scores."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5368",
+      "relationship": "Affine branch covers count prover alternatives, with no shared additive score requirement."
+    },
+    {
+      "reference": "https://arxiv.org/abs/2207.09371",
+      "relationship": "Background on decision list threshold representations. The lower bound here permits arbitrary decoders and counts attained sums rather than coefficient weight."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived from the last set bit of the normalized EthLib byte suffix and interval alignment under additive translations. Standard affine interpolation checks the two partial sums."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-score-range.json",
+    "reproduce": "Run the pinned Policy v7 Lean verifier on KSR.optimum."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex developed the construction and Lean proof.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Independent discovery, prior-work comparison, formal proof and local validation"
+    }
+  }
+}
