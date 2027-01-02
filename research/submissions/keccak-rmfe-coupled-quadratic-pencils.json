@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi with separate linear encoders and arbitrary decoding: 20k <= 7(a+b)+18 and two asymmetric bounds",
+  "claim": "At any common bit site in k independent EthLib states, take the complemented bits one column ahead and the bits two columns ahead. Encode these two vectors separately by binary linear maps into polynomials of degrees below a and b. Suppose an arbitrary function of their unreduced product always returns the k bit changes under chi. Then 20k <= 7(a+b)+18, 7k <= 2(a+b)+min(a,b)+8 and 4k <= a+b+min(a,b)+3. At k=64 the first bound gives a+b >= 181 and common width at least 91. At k=8 it excludes two width-10 encoders even if their maps differ.",
+  "novelty": "The two-shift argument of playfaculty counts supports across encoders using equal products and overlapping endpoints. I extend that technique by coupling the X and X^2 shifts to a third relation, X E(t) = (1+X^2) E(y). For a chain x,y,z of successive X shifts, t=x+z. Conversely, when t is also the sum of an X-shift pair, cancelling 1+X reconstructs the chain. Rank-nullity now charges the intersection to the middle coordinate. Counting both endpoint intersections and this third one together gives a local budget of 16 across the two encoders. Two more counts retain the orientation of the narrower input. At k=64 the width pairs (80,100), (67,119) and (64,124) each pass the earlier two-shift bound and violate just the first, second and third new inequality, respectively.",
+  "limitations": "The bounds require independent inputs, linear encoders and one unreduced binary polynomial product. They do not determine the minimum total width. The minimum common width of 11 at eight follows by combining the bound with the earlier construction. No construction or full prover cost estimate is included here.",
+  "research_direction": "Binary polynomial RMFE width bounds for separate linear encoders of Keccak chi channels",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/b185e84ef31911dd5fa2f9d449a31a8643fe3815/research/submissions/ethlib-chi-asymmetric-two-shift-rmfe-arbitrary-decoder-width.json",
+      "relationship": "Credit to playfaculty for the cross-encoder determinant and chain support technique. The two-shift bound 14k <= 5(a+b)+12 gives 177 total and 89 common at 64. The coupled quadratic pencil raises these to 181 and 91 under the same recovery assumptions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/f25f77581155caf1305d737e1a3a49b5427a2e9c/research/submissions/two-shift-width-bound.json",
+      "relationship": "The shared-encoder proof gives 3k <= 2d+3 and supplies the eight-channel width-11 witness. The new lower bound at eight also applies when the maps differ."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/c8c86172e63b714a7b4b1fd57fb000ecadb4176f/research/submissions/binary-rmfe-cross-annihilator-width.json",
+      "relationship": "Additive recovery gives the stronger 3k <= a+b+3 even for arbitrary encoders. The archived review at https://github.com/MuncleUscles/keccak-proving/blob/7e9e59e348d74e56f6ae8711ea0578a1c39915d5/reports/pr-5000-6ad71bc49792-e8a987824c30.json explains why this comparison matters. Here only the encoders must be linear."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/774a8cef9af39407bd1fd1e4246dbd86a9a1d770/research/submissions/asymmetric-accumulation-cutoff.json",
+      "relationship": "Its separate additive encoders admit single-product recovery for k >= 3 without any additive decoder. Thus the additive converse does not cover every pair considered here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/a621c2d62f95a8639a2cc98145303a75726fe7d6/research/submissions/keccak-six-product-width.json",
+      "relationship": "The six-product count and both later bounds allow nonlinear encoders but require decoding a sum of products. For six products, https://github.com/MuncleUscles/keccak-proving/blob/b63ea7163fdb73bcb869f23276158b1bf9330f5d/research/submissions/keccak-chi-projective-fibers-nonlinear-width.json gives 3k <= a+b+3 and https://github.com/MuncleUscles/keccak-proving/blob/983061cc604b7c81f2445af77daf86785d29e35d/research/submissions/keccak-nonlinear-accumulation-width.json bounds b at fixed a. Here the encoders are linear and the decoder need only handle a single product."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/0ba82af1031fa63f7efa7525b7e60ccfdd6f3a70/research/submissions/accumulated-poly-rmfe-widths.json",
+      "relationship": "Its width equivalence uses a shared encoder and a length condition on accumulated products. Neither restriction enters these cuts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/27513197d7030f0c134bf3b085f0345311495127/research/submissions/nonlin-decoder-rmfe-frontier.json",
+      "relationship": "Multiplier rigidity bounds one multiplier space for a shared encoder. Here three multiplier relations interact across two different images."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/cfe9e3269f2564affda5fefda4432e8a2dd153d9/research/submissions/keccak-arbitrary-decoder-rmfe-width-frontier.json",
+      "relationship": "The square-width rigidity result gives common width at least k+1 for k >= 4. These cuts quantify the overhead even for unequal widths."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean#L51-L379",
+        "title": "Keccak lane state and chi",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "The recovery premise compares bits before and after the native lane operation.",
+        "priority_evidence": "The cited EthLib revision defines State and the complete chi operation."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsPermutation.lean#L30-L196",
+        "title": "Keccak lane and bit correspondence",
+        "authors": [
+          "Thomas Coratger",
+          "Giulio rebuffo"
+        ],
+        "relationship": "Packing arbitrary bit states into lanes realizes every input pair at the origin. The chi correspondence then gives the desired product.",
+        "priority_evidence": "The cited file provides ofLanes, chi_ofLanes, toLanes and ofLanes_toLanes."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L38-L76",
+        "title": "Bit coordinates and the chi equation",
+        "authors": [
+          "Giulio rebuffo"
+        ],
+        "relationship": "The bit model supplies the wrapped neighboring columns and the Boolean product in each change.",
+        "priority_evidence": "The pinned bit model defines xy and chi before this width proof."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Keccak/Rmfe.lean#L260-L311",
+        "title": "Keccak RMFE product projection",
+        "authors": [
+          "Tom Wambsgans"
+        ],
+        "relationship": "The concrete projection illustrates recovery from a polynomial product. This lower bound does not assume those tables or a linear projection.",
+        "priority_evidence": "The cited leanVM revision proves the basis product identity and its bilinear extension."
+      }
+    ],
+    "discovery_basis": "Starting from the credited two-shift technique, I coupled the sum of the endpoints of a chain to its middle through a third pencil. I derived the weights from simultaneous binary support constraints and formalized the rank and counting arguments without importing any submission."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rmfe-coupled-quadratic-pencils.json",
+    "reproduce": "Use Lean 4.36.0 and the pinned EthLib environment. Prepend the listed imports to the artifact source and check theorem result."
+  },
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "I developed the third pencil, the simultaneous support counts and the Lean proof with AI assistance. The cited two-shift technique and eight-channel construction are prior work."
+  }
+}
